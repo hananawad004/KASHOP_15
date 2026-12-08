@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.DTO.Requests;
+﻿using KASHOP.BLL.common;
+using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.DTO.Responses;
 using KASHOP.DAL.Models;
 using Mapster;
@@ -29,7 +30,7 @@ namespace KASHOP.BLL
             _signinManager = signinManager;
             _emailSender = emailSender;
         }
-        public async Task<(bool success, List<string> errors)> RegisterAsync(RegisterRequest registerRequest)
+        public async Task<Result<bool>> RegisterAsync(RegisterRequest registerRequest)
         {
             var user=registerRequest.Adapt<ApplicationUser>();
             var result = await _userManager.CreateAsync(user, registerRequest.Password);
@@ -48,57 +49,51 @@ namespace KASHOP.BLL
             Console.WriteLine($"Confirmation link: {confirmationLink}");
             if (!result.Succeeded)
             {
-                return (false, result.Errors.Select(e => e.Description).ToList());
-
+                return Result<bool>.Validation(result.Errors.Select(e => e.Description).ToList());
             }
             await _userManager.AddToRoleAsync(user, "User");
-            return ((true, []));
-            
+            return Result<bool>.Success(true);
         }
-       public async Task<(bool success, List<string> errors,LoginResponse)> LoginAsync(LoginRequest loginRequest)
+       public async Task<Result<LoginResponse>> LoginAsync(LoginRequest loginRequest)
         {
             var user = await _userManager.FindByEmailAsync(loginRequest.Email);
 
             if (user == null)
             {
-                return (false, ["Invalid email or password."], null);
+                return Result<LoginResponse>.UnAuthorized(new List<string> { "Invalid email or password." });
             }
             var result = await _signinManager.CheckPasswordSignInAsync(user, loginRequest.Password, true);
             if(result.IsNotAllowed)
             {
-                return (false, ["Email confirmation is required."], null);
+                return Result<LoginResponse>.UnAuthorized(new List<string> { "Email confirmation is required." });
             }
             if (result.IsLockedOut)
             {
-                return (false, ["User account is locked out."], null);
+                return Result<LoginResponse>.UnAuthorized(new List<string> { "User account is locked out." });
             }
             if(!result.Succeeded)
             {
-                return (false, ["Invalid email or password."], null);
+                return Result<LoginResponse>.UnAuthorized(new List<string> { "Invalid email or password." });
             }   
             var token = await _tokenService.GenerateTokenAsync(user);
-            var response = new LoginResponse
-            {
 
-                Token = token,
-            };
-
-            return (true, new List<string>(), response);
+            return Result<LoginResponse>.Success(new LoginResponse { Token = token });
         }
 
-        public async Task<(bool success, List<string> errors)> ConfirmEmailAsync(string userId, string token)
+        public async Task<Result<bool>> ConfirmEmailAsync(string userId, string token)
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
             {
-                return (false, new List<string> { "User not found." });
+                return Result<bool>.Validation(new List<string> { "User not found." });
+            }
+            if(user.EmailConfirmed)
+            {
+                return Result<bool>.Validation(new List<string> { "Email is already confirmed." });
             }
             var result = await _userManager.ConfirmEmailAsync(user, token);
-            if (!result.Succeeded)
-            {
-                return (false, result.Errors.Select(e => e.Description).ToList());
-            }
-            return (true, new List<string>());
+         
+            return result.Succeeded ? Result<bool>.Success(true) : Result<bool>.Validation(new List<string> { "Email confirmation failed." });
         }
 
     }

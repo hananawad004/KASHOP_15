@@ -18,10 +18,10 @@ namespace KASHOP.PL.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest registerRequest)
         {
-            var (success, errors) = await _authService.RegisterAsync(registerRequest);
-            if (!success)
+            var result = await _authService.RegisterAsync(registerRequest);
+            if (!result.IsSuccess)
             {
-                return BadRequest(errors);
+                return BadRequest(new { errors = result.Error });
             }
             return Ok();
         }
@@ -29,12 +29,8 @@ namespace KASHOP.PL.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest loginRequest)
         {
-            var (success, errors, response) = await _authService.LoginAsync(loginRequest);
-            if (!success)
-            {
-                return BadRequest(errors);
-            }
-            return Ok(response);
+            var result= await _authService.LoginAsync(loginRequest);
+            return result.IsSuccess ?Ok(result.Data) : BadRequest(new { errors = result.Error });
         }
 
         [HttpGet("confirm-email")]
@@ -42,12 +38,8 @@ namespace KASHOP.PL.Controllers
         {
             Console.WriteLine($"Received UserId: {userId}");
             Console.WriteLine($"Received Token: {token}");
-            var (success, errors) = await _authService.ConfirmEmailAsync(userId, token);
-            if (!success)
-            {
-                return BadRequest(errors);
-            }
-            return Ok();
+            var result = await _authService.ConfirmEmailAsync(userId, token);
+            return result.IsSuccess ? Ok(new { message = "Email confirmed successfully." }) : BadRequest(new { errors = result.Error });
         }
      }
 }

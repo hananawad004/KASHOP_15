@@ -1,4 +1,5 @@
-﻿using KASHOP.BLL.Settings;
+﻿using KASHOP.BLL.common;
+using KASHOP.BLL.Settings;
 using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.DTO.Responses;
 using KASHOP.DAL.Models;
@@ -35,12 +36,14 @@ namespace KASHOP.BLL
             return true;
         }
 
-         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+         public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
             var category = await _categoryRepository.GetOneAsync(filter: c => c.Id == id, cancellationToken: cancellationToken);
-            if (category == null) return false;
+            if (category == null) return new Result { IsSuccess = false, Error = ["Category not found"] };
+            var hasProducts = await _categoryRepository.GetOneAsync(filter: c => c.Id == id && c.Products.Any(), cancellationToken: cancellationToken);
+            if (hasProducts != null) return new Result { IsSuccess = false, Error = ["Category has associated products"] };
             await _categoryRepository.RemoveAsync(category, cancellationToken);
-            return true;
+            return new Result { IsSuccess = true };
         }
 
         public async Task<CategoryResponse?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -52,10 +55,10 @@ namespace KASHOP.BLL
 
 
         public async Task<bool> UpdateAsync(
-     int id,
-     CategoryRequest category,
-     CancellationToken cancellationToken = default)
-        {
+          int id,
+         CategoryRequest category,
+         CancellationToken cancellationToken = default)
+         {
             var existingCategory = await _categoryRepository.GetOneAsync(
                 filter: c => c.Id == id,
                 includes: [c => c.Translations]
