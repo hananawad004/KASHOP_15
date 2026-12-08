@@ -1,10 +1,13 @@
 
 using FluentAssertions.Common;
 using KASHOP.BLL;
+using KASHOP.BLL.Extensions;
 using KASHOP.BLL.Settings;
 using KASHOP.DAL.Data;
+using KASHOP.DAL.Extensions;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.Repositories;
+using KASHOP.PL.Extensions;
 using KASHOP.PL.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -30,70 +33,15 @@ namespace KASHOP.PL
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
-
-            builder.Services.Configure<RequestLocalizationOptions>(options => {
-                options.SetDefaultCulture(SupportedLanguges.Default);
-                options.AddSupportedCultures(SupportedLanguges.Languages);
-                options.AddSupportedUICultures(SupportedLanguges.Languages);
-                options.RequestCultureProviders = new List<IRequestCultureProvider>
-                {
-
-                    new AcceptLanguageHeaderRequestCultureProvider()
-                };
-            });
-
-
-            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-            {
-                options.Password.RequiredLength = 8;
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireNonAlphanumeric = true;
-                options.Lockout.MaxFailedAccessAttempts = 5;   
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-                options.Lockout.AllowedForNewUsers = true;
-                options.SignIn.RequireConfirmedEmail = true;
-                options.User.RequireUniqueEmail = true;
-
-            }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
-
             
-            builder.Services.AddAuthentication(options=>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
-                    ValidAudience = builder.Configuration["Jwt:Audience"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]))
-                };
-            });
-
-
-            builder.Services.AddScoped<IGenericRepository<Category>, GenericRepository<Category>>();
-            builder.Services.AddScoped<ICategoryService, CategoryService>();
-            builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
-            builder.Services.AddScoped<IFileService, FileService>();
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<ISeedData, RoleSeedData>();
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<ITokenService, TokenService>();
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddDataAccessLayer(builder.Configuration);
+            builder.Services.AddBusinessLogicLayer();
+            builder.Services.AddAuthenticationLayer(builder.Configuration);
+            builder.Services.AddLocalizationConf();
+            builder.Services.AddSeedingData();
             //builder.Services.AddScoped<BLL.IEmailService, EmailService>();
             builder.Services.AddTransient<BLL.IEmailService, EmailService>();
-            builder.Services.AddHttpContextAccessor();
-
-
-
+          
             MapsterConfig.RegisterMappings();
             var app = builder.Build();
 
@@ -102,7 +50,6 @@ namespace KASHOP.PL
             {
                 app.MapOpenApi();
             }
-
             app.UseHttpsRedirection();
             app.UseRequestLocalization();
             app.UseAuthorization();
@@ -118,7 +65,6 @@ namespace KASHOP.PL
                     await seeder.SeedData();
                 }
             }
-
             app.Run();
         }
     }
