@@ -16,10 +16,10 @@ namespace KASHOP.BLL.common
     }
     public class Result<T>
     {
-        public bool IsSuccess { get; set; }
-        public List<string>? Error { get; set; }
-        public ErrorType ErrorType { get; set; }
-        public T? Data { get; set; }
+        public bool IsSuccess { get;  }
+        public List<string>? Error { get;  }
+        public ErrorType ErrorType { get;  }
+        public T? Data { get;  }
 
         private Result(bool isSuccess, ErrorType errorType, List<string>? errors, T? data)
         {

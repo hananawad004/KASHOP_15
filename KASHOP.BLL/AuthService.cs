@@ -65,11 +65,11 @@ namespace KASHOP.BLL
             var result = await _signinManager.CheckPasswordSignInAsync(user, loginRequest.Password, true);
             if(result.IsNotAllowed)
             {
-                return Result<LoginResponse>.UnAuthorized(new List<string> { "Email confirmation is required." });
+                return Result<LoginResponse>.Forbidden(new List<string> { "Email confirmation is required." });
             }
             if (result.IsLockedOut)
             {
-                return Result<LoginResponse>.UnAuthorized(new List<string> { "User account is locked out." });
+                return Result<LoginResponse>.Forbidden(new List<string> { "User account is locked out." });
             }
             if(!result.Succeeded)
             {

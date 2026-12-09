@@ -1,4 +1,3 @@
-
 using FluentAssertions.Common;
 using KASHOP.BLL;
 using KASHOP.BLL.Extensions;
@@ -36,7 +35,7 @@ namespace KASHOP.PL
             
             builder.Services.AddDataAccessLayer(builder.Configuration);
             builder.Services.AddBusinessLogicLayer();
-            builder.Services.AddAuthenticationLayer(builder.Configuration);
+            builder.Services.AddAuthenticationConfig(builder.Configuration);
             builder.Services.AddLocalizationConf();
             builder.Services.AddSeedingData();
             //builder.Services.AddScoped<BLL.IEmailService, EmailService>();

@@ -9,7 +9,7 @@ namespace KASHOP.PL.Extensions
 {
     public static class AuthenticationRegistartion
     {
-        public static IServiceCollection AddAuthenticationLayer(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddAuthenticationConfig(this IServiceCollection services, IConfiguration configuration)
         {
            addIdentityOptions(services);
             addJwtAuthentication(services, configuration);

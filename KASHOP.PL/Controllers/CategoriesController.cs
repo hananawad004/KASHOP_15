@@ -3,6 +3,7 @@ using KASHOP.DAL.Data;
 using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.Repositories;
+using KASHOP.PL.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +34,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Create(CategoryRequest category, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.CreateAsync(category, cancellationToken);
-            if (!result) return BadRequest();
+            if (!result.IsSuccess) return result.ToActionResult();
             return Ok();
         }
 
@@ -43,7 +44,7 @@ namespace KASHOP.PL.Controllers
             var category = await _categoryService.GetByIdAsync(id, cancellationToken);
             if (category == null)
             {
-                return NotFound();
+                return category.ToActionResult();
             }
             return Ok(category);
         }
@@ -52,7 +53,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.DeleteAsync(id, cancellationToken);
-            if (!result) return NotFound();
+            if (!result.IsSuccess) return result.ToActionResult();
             return Ok();
         }
 

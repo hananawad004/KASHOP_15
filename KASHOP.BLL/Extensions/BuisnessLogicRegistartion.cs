@@ -8,7 +8,7 @@ namespace KASHOP.BLL.Extensions
 {
     public static class BuisnessLogicRegistartion
     {
-        public static IServiceCollection AddBusinessLogic(this IServiceCollection services)
+        public static IServiceCollection AddBusinessLogicLayer(this IServiceCollection services)
         {
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IProductService, ProductService>();
