@@ -5,6 +5,7 @@ using KASHOP.DAL.Models;
 using Mapster;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
@@ -22,13 +23,15 @@ namespace KASHOP.BLL
         private readonly ITokenService _tokenService;
         private readonly SignInManager<ApplicationUser> _signinManager;
         private readonly IEmailService _emailSender;
-        public AuthService(UserManager<ApplicationUser> userManager, IConfiguration config, ITokenService tokenService, SignInManager<ApplicationUser> signinManager,IEmailService emailSender)
+        private readonly ILogger<AuthService> _logger;
+        public AuthService(UserManager<ApplicationUser> userManager, IConfiguration config, ITokenService tokenService, SignInManager<ApplicationUser> signinManager,IEmailService emailSender, ILogger<AuthService> logger)
         {
             _userManager = userManager;
             _config = config;
             _tokenService = tokenService;
             _signinManager = signinManager;
             _emailSender = emailSender;
+            _logger = logger;
         }
         public async Task<Result<bool>> RegisterAsync(RegisterRequest registerRequest)
         {
@@ -52,6 +55,7 @@ namespace KASHOP.BLL
                 return Result<bool>.Validation(result.Errors.Select(e => e.Description).ToList());
             }
             await _userManager.AddToRoleAsync(user, "User");
+            _logger.LogInformation("User {Email} registered successfully.", user.Email);
             return Result<bool>.Success(true);
         }
        public async Task<Result<LoginResponse>> LoginAsync(LoginRequest loginRequest)

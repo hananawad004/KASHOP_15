@@ -62,14 +62,8 @@ namespace KASHOP.BLL
             if (product == null) return Result<ProductResponse>.NotFound(["Product not found"]);
             return Result<ProductResponse?>.Success(product.Adapt<ProductResponse>());
         }
-
-
-
-
         public async Task<Result<bool>> UpdateAsync(
-            int id,
-            ProductRequest product,
-            CancellationToken cancellationToken = default)
+            int id,ProductRequest product,  CancellationToken cancellationToken = default)
         {
             // 1. Validate translations
             if (!AreTranslationsValid(product.Translations))

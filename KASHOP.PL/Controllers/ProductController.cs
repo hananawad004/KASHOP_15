@@ -26,7 +26,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Create([FromForm]ProductRequest request,CancellationToken cancellationToken=default)
         {
             var result = await _productService.CreateAsync(request, cancellationToken);
-            if (!result) return BadRequest("Invalid product data");
+            if (!result.IsSuccess) return BadRequest("Invalid product data");
             return Ok();
         }
 
