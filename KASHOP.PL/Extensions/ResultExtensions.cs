@@ -8,23 +8,23 @@ namespace KASHOP.PL.Extensions
         public static IActionResult ToActionResult<T>(this Result<T> result)
         {
             var body = new {errors=result.Error };
-           if (result.ErrorType == ErrorType.Validation)
+            if (result.ErrorType == ErrorType.Validation)
             {
                 return new BadRequestObjectResult(body);
             }
-            else if (result.ErrorType == ErrorType.UnAuthorized)
+            if (result.ErrorType == ErrorType.UnAuthorized)
             {
                 return new UnauthorizedObjectResult(body);
             }
-            else if (result.ErrorType == ErrorType.Forbidden)
+            if (result.ErrorType == ErrorType.Forbidden)
             {
                 return new ObjectResult(body) { StatusCode = 403 };
             }
-            else if (result.ErrorType == ErrorType.NotFound)
+            if (result.ErrorType == ErrorType.NotFound)
             {
                 return new NotFoundObjectResult(body);
             }
-            else if (result.ErrorType == ErrorType.Conflict)
+            if (result.ErrorType == ErrorType.Conflict)
             {
                 return new ConflictObjectResult(body);
             }

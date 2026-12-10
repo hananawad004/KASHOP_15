@@ -7,6 +7,7 @@ using KASHOP.DAL.Extensions;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.Repositories;
 using KASHOP.PL.Extensions;
+using KASHOP.PL.Handlers;
 using KASHOP.PL.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -42,7 +43,10 @@ namespace KASHOP.PL
             builder.Services.AddTransient<BLL.IEmailService, EmailService>();
           
             MapsterConfig.RegisterMappings();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
             var app = builder.Build();
+            app.UseExceptionHandler();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

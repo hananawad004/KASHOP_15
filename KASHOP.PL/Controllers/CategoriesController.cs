@@ -61,7 +61,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Update(int id, CategoryRequest category, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.UpdateAsync(id, category, cancellationToken);
-            if (!result) return NotFound();
+            if (!result.IsSuccess) return result.ToActionResult();
             return Ok();
         }
 
