@@ -15,13 +15,11 @@ namespace KASHOP.BLL
     public class ProductService : IProductService
     {
         private readonly IFileService _fileService;
-        private readonly IGenericRepository<Product> _productRepository;
-        private readonly IGenericRepository<Category> _categoryRepository;
-        public ProductService(IFileService fileService, IGenericRepository<Product> productRepository, IGenericRepository<Category> categoryRepository)
+        private readonly IUnitofWork _unitofWork;
+        public ProductService(IFileService fileService, IUnitofWork unitofWork)
         {
             _fileService = fileService;
-            _productRepository = productRepository;
-            _categoryRepository = categoryRepository;
+            _unitofWork = unitofWork;
         }
         public async Task<Result<bool>> CreateAsync(ProductRequest product, CancellationToken cancellationToken = default)
         {
@@ -35,7 +33,8 @@ namespace KASHOP.BLL
             newProduct.Image = imageName;
             try
             {
-                await _productRepository.CreateAsync(newProduct, cancellationToken);
+                await _unitofWork.Products.CreateAsync(newProduct, cancellationToken);
+                await _unitofWork.SaveChangesAsync(cancellationToken);
             }
             catch
             {
@@ -48,17 +47,19 @@ namespace KASHOP.BLL
 
         public async Task<Result<bool>> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var product = await _productRepository.GetOneAsync(filter: c => c.Id == id, cancellationToken: cancellationToken);
+            var product = await _unitofWork.Products.GetOneAsync(filter: c => c.Id == id, cancellationToken: cancellationToken);
             if (product == null) return Result<bool>.NotFound(["Product not found"]);
             var imageName = product.Image;
-            await _productRepository.RemoveAsync(product, cancellationToken);
+            _unitofWork.Products.Remove(product);
+            await _unitofWork.SaveChangesAsync(cancellationToken);
             _fileService.DeleteFile(imageName);
+           
             return Result<bool>.Success(true);
         }
 
         public async Task<Result<ProductResponse?>> GetByIdAsync(int id, CancellationToken cancellationToken = default)
-        {
-            var product = await _productRepository.GetOneAsync(filter: p => p.Id == id, includes: [p => p.Category.Translations], cancellationToken: cancellationToken);
+        {   
+            var product = await _unitofWork.Products.GetOneAsync(filter: p => p.Id == id, includes: [p => p.Category.Translations], cancellationToken: cancellationToken);
             if (product == null) return Result<ProductResponse>.NotFound(["Product not found"]);
             return Result<ProductResponse?>.Success(product.Adapt<ProductResponse>());
         }
@@ -75,7 +76,7 @@ namespace KASHOP.BLL
                 return Result<bool>.NotFound(["Category not found"]);
 
             // 3. Get existing product
-            var existingProduct = await _productRepository.GetOneAsync(
+            var existingProduct = await _unitofWork.Products.GetOneAsync(
                 filter: c => c.Id == id,
                 includes: [c => c.Translations],
                 tracked: true,
@@ -90,7 +91,7 @@ namespace KASHOP.BLL
                 .Select(t => t.Name.ToLower())
                 .ToList();
 
-            var duplicateProduct = await _productRepository.GetOneAsync(
+            var duplicateProduct = await _unitofWork.Products.GetOneAsync(
                 filter: c => c.Id != id &&
                              c.Translations.Any(t => names.Contains(t.Name.ToLower())),
                 cancellationToken: cancellationToken
@@ -147,8 +148,9 @@ namespace KASHOP.BLL
             // 9. Save changes and handle images
             try
             {
-                await _productRepository.UpdateAsync(
-                    existingProduct, cancellationToken);
+                 _unitofWork.Products.Update(
+                    existingProduct);
+                await _unitofWork.SaveChangesAsync(cancellationToken);
 
                 // Delete old image ONLY after successful update
                 if (oldImageName != null)
@@ -172,7 +174,7 @@ namespace KASHOP.BLL
 
         public async Task<Result<List<ProductResponse>>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            var products = await _productRepository.GetAsync(includes: [c => c.Translations], cancellationToken: cancellationToken);
+            var products = await _unitofWork.Products.GetAsync(includes: [c => c.Translations], cancellationToken: cancellationToken);
             return Result<List<ProductResponse>>.Success(products.Adapt<List<ProductResponse>>());
         }
         public static bool AreTranslationsValid(List<ProductTranslationRequest> translations)
@@ -185,7 +187,7 @@ namespace KASHOP.BLL
         }
         private async Task<bool> CategoryExitAsync(int categoryId, CancellationToken cancellationToken = default)
         {
-            var category = await _categoryRepository.GetOneAsync(filter: c => c.Id == categoryId, cancellationToken: cancellationToken);
+            var category = await _unitofWork.Categories.GetOneAsync(filter: c => c.Id == categoryId, cancellationToken: cancellationToken);
             return category != null;
         }
     }
