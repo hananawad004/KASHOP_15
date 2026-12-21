@@ -45,15 +45,27 @@ namespace KASHOP.DAL.Repositories
             return await query.ToListAsync(cancellationToken);
         }
 
-        public async Task<T?> GetOneAsync(Expression<Func<T, bool>> filter = null, List<Expression<Func<T, Object>>>? includes = null
-            , bool tracked = false, CancellationToken cancellationToken = default)
+        //public async Task<T?> GetOneAsync(Expression<Func<T, bool>> filter = null, List<Expression<Func<T, Object>>>? includes = null
+        //    , bool tracked = false, CancellationToken cancellationToken = default)
+        //{
+        //    IQueryable<T> query = _context.Set<T>();
+        //    var queryWithIncludes = BuildQuery(includes, tracked);
+
+
+        //    return await query.FirstOrDefaultAsync(filter,cancellationToken);
+        //}   
+        public async Task<T?> GetOneAsync(
+           Expression<Func<T, bool>> filter = null,
+           List<Expression<Func<T, Object>>>? includes = null,
+           bool tracked = false,
+           CancellationToken cancellationToken = default)
         {
             IQueryable<T> query = _context.Set<T>();
-            var queryWithIncludes = BuildQuery(includes, tracked);
 
+            query = BuildQuery(includes, tracked);
 
-            return await query.FirstOrDefaultAsync(filter,cancellationToken);
-        }   
+            return await query.FirstOrDefaultAsync(filter, cancellationToken);
+        }
         private IQueryable<T> BuildQuery(List<Expression<Func<T, Object>>> includes=null,bool tracked=true)
         {
             IQueryable<T> query = _dbSet;

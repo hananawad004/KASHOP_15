@@ -5,7 +5,7 @@ namespace KASHOP.PL.Extensions
 {
     public static class ResultExtensions
     {
-        public static IActionResult ToActionResult<T>(this Result<T> result)
+        public static IActionResult ToErrorResponse<T>(this Result<T> result)
         {
             var body = new {errors=result.Error };
             if (result.ErrorType == ErrorType.Validation)

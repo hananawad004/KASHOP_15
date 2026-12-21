@@ -34,7 +34,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Create(CategoryRequest category, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.CreateAsync(category, cancellationToken);
-            if (!result.IsSuccess) return result.ToActionResult();
+            if (!result.IsSuccess) return result.ToErrorResponse();
             return Ok();
         }
 
@@ -44,7 +44,7 @@ namespace KASHOP.PL.Controllers
             var category = await _categoryService.GetByIdAsync(id, cancellationToken);
             if (category == null)
             {
-                return category.ToActionResult();
+                return category.ToErrorResponse();
             }
             return Ok(category);
         }
@@ -53,7 +53,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.DeleteAsync(id, cancellationToken);
-            if (!result.IsSuccess) return result.ToActionResult();
+            if (!result.IsSuccess) return result.ToErrorResponse();
             return Ok();
         }
 
@@ -61,7 +61,7 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Update(int id, CategoryRequest category, CancellationToken cancellationToken = default)
         {
             var result = await _categoryService.UpdateAsync(id, category, cancellationToken);
-            if (!result.IsSuccess) return result.ToActionResult();
+            if (!result.IsSuccess) return result.ToErrorResponse();
             return Ok();
         }
 

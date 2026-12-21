@@ -9,6 +9,7 @@ namespace KASHOP.DAL.Repositories
     {
         IGenericRepository<Category> Categories { get; }
         IGenericRepository<Product> Products { get; }
+        IGenericRepository<RefreshToken> RefreshTokens { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken=default);
     }
 }

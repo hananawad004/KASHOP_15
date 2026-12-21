@@ -18,6 +18,7 @@ namespace KASHOP.DAL.Extensions
             services.AddHttpContextAccessor();
 
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<IUnitofWork, UnitofWork>();
             return services;
         }
     }
