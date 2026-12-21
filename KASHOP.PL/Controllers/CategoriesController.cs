@@ -3,6 +3,7 @@ using KASHOP.DAL.Data;
 using KASHOP.DAL.DTO.Requests;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.Repositories;
+using KASHOP.PL.Autherization;
 using KASHOP.PL.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -12,7 +13,7 @@ namespace KASHOP.PL.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(Policy= AppPolicies.AdminOnly)]
     public class CategoriesController : ControllerBase
     {
         private readonly ICategoryService _categoryService;

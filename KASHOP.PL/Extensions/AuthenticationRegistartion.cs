@@ -1,5 +1,7 @@
-﻿using KASHOP.DAL.Data;
+﻿using KASHOP.BLL.common;
+using KASHOP.DAL.Data;
 using KASHOP.DAL.Models;
+using KASHOP.PL.Autherization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -10,11 +12,21 @@ namespace KASHOP.PL.Extensions
     public static class AuthenticationRegistartion
     {
         public static IServiceCollection AddAuthenticationConfig(this IServiceCollection services, IConfiguration configuration)
-        {
+        { 
            addIdentityOptions(services);
-            addJwtAuthentication(services, configuration);
+           addJwtAuthentication(services, configuration);
+           addPolicies(services);
 
             return services;
+        }
+        private static void addPolicies(IServiceCollection services)
+        {
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy(AppPolicies.AdminOnly, policy => policy.RequireRole(AppRoles.Admin, AppRoles.SuperAdmin));
+                options.AddPolicy(AppPolicies.SuperAdminOnly, policy => policy.RequireRole(AppRoles.SuperAdmin));
+                options.AddPolicy(AppPolicies.UserOnly, policy => policy.RequireRole(AppRoles.User));
+            });
         }
         private static void addIdentityOptions(IServiceCollection services)
         {
