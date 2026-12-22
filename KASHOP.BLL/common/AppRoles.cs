@@ -4,7 +4,10 @@ using System.Text;
 
 namespace KASHOP.BLL.common
 {
-    internal class AppRoles
+    public static class AppRoles
     {
+        public const string Admin = "Admin";
+        public const string SuperAdmin = "SuperAdmin";
+        public const string User = "User";
     }
 }
