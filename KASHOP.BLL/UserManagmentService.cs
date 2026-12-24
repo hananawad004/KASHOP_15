@@ -1,8 +1,12 @@
-﻿using KASHOP.DAL.DTO.Responses;
+﻿using KASHOP.BLL.common;
+using KASHOP.DAL.DTO.Requests;
+using KASHOP.DAL.DTO.Responses;
 using KASHOP.DAL.Models;
+using KASHOP.DAL.Repositories;
 using Mapster;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,10 +16,16 @@ namespace KASHOP.BLL
     public class UserManagmentService : IUserManagmentService
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        public UserManagmentService(UserManager<ApplicationUser> userManager)
+        private readonly IUnitofWork _unitOfWork;
+        private readonly ILogger<AuthService> _logger;
+
+        public UserManagmentService(UserManager<ApplicationUser> userManager, IUnitofWork unitOfWork, ILogger<AuthService> logger)
         {
             _userManager = userManager;
+            _unitOfWork = unitOfWork;
+            _logger = logger;
         }
+
         public async Task<List<UserResponse>> GetUsersAsync(CancellationToken cancellationToken = default)
         {
            var users= await _userManager.Users.AsNoTracking().ToListAsync(cancellationToken);
@@ -33,7 +43,86 @@ namespace KASHOP.BLL
         }
         private bool IsBlocked(ApplicationUser user)
         {
-            return user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.Now.AddYears(100);
+            return user.BlockedUntil.HasValue && user.BlockedUntil.Value > DateTimeOffset.Now;
+        }
+
+        public async Task<Result<bool>> BlockUserAsync(string userId, BlockUserRequest request, string CurrentUserId)
+        {
+            if (userId == CurrentUserId)
+            {
+                return Result<bool>.Forbidden(["You cannot block yourself."]);
+            }
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return Result<bool>.NotFound(["User not found."]);
+            }
+            var targetRole = await _userManager.GetRolesAsync(user);
+            if (targetRole.Contains(AppRoles.SuperAdmin))
+            {
+                return Result<bool>.Forbidden(["You cannot block a Super Admin."]);
+            }
+            if (targetRole.Contains(AppRoles.Admin))
+            {
+                var currentUser = await _userManager.FindByIdAsync(CurrentUserId);
+                var isCurrentUserSuperAdmin = CurrentUserId is not null && await _userManager.IsInRoleAsync(currentUser, AppRoles.SuperAdmin);
+                if (!isCurrentUserSuperAdmin)
+                {
+                    return Result<bool>.Forbidden(["Only Super Admin can block an Admin."]);
+                }
+            }
+
+            var BlockedUntil = request.DurationInDays is null ? DateTimeOffset.MaxValue
+                   : DateTimeOffset.Now.AddDays(request.DurationInDays.Value);
+            user.BlockedUntil = BlockedUntil;
+            user.BlockReason = request.Reason;
+            user.LockoutEnd = BlockedUntil;
+            await _userManager.UpdateAsync(user);
+            await RevokedRefreshTokenAsync(userId);
+            _logger.LogWarning("User {UserId} has been blocked was blocked by Admin {CurrentUserId} until {BlockedUntil}. Reason: {Reason}", userId, CurrentUserId, BlockedUntil, request.Reason);
+            return Result<bool>.Success(true);
+        }
+        private async Task RevokedRefreshTokenAsync(string userId)
+        {
+            var activeTokens = await _unitOfWork.RefreshTokens.GetAsync(
+                filter: rt => rt.UserId == userId
+                && rt.RevokedAt == null 
+                && rt.ExpiresAt > DateTime.UtcNow,
+                tracked: true
+                );
+
+            foreach (var token in activeTokens)
+            {
+                token.RevokedAt = DateTime.UtcNow;
+               
+            }
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<Result<bool>> UnBlockUserAsync(string userId, string CurrentUserId)
+        {
+           var user = await _userManager.FindByIdAsync(userId);
+            if (user is  null)
+            {
+                return Result<bool>.NotFound(["User not found."]);
+            }
+            var targetRole = await _userManager.GetRolesAsync(user);
+            if (targetRole.Contains(AppRoles.Admin))
+            {
+                var currentUser = await _userManager.FindByIdAsync(CurrentUserId);
+                var isCurrentUserSuperAdmin = CurrentUserId is not null && await _userManager.IsInRoleAsync(currentUser, AppRoles.SuperAdmin);
+                if (!isCurrentUserSuperAdmin)
+                {
+                    return Result<bool>.Forbidden(["Only Super Admin can unblock an Admin."]);
+                }
+               
+            }
+            user.BlockedUntil = null;
+            user.LockoutEnd = null;
+            user.AccessFailedCount = 0;
+            await _userManager.UpdateAsync(user);
+            return Result<bool>.Success(true);
+
         }
     }
 }

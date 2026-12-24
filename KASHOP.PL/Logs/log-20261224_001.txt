@@ -1,0 +1,19 @@
+2026-12-24 04:13:33 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-24 04:13:49 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-24 04:13:49 [INF] Now listening on: https://localhost:7139
+2026-12-24 04:13:49 [INF] Now listening on: http://localhost:5186
+2026-12-24 04:13:49 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-24 04:13:49 [INF] Hosting environment: Development
+2026-12-24 04:13:49 [INF] Content root path: C:\Users\Dell\Desktop\full-stack\asp14\KASHOP\KASHOP.PL
+2026-12-24 04:14:24 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-24 04:14:25 [INF] Now listening on: https://localhost:7139
+2026-12-24 04:14:25 [INF] Now listening on: http://localhost:5186
+2026-12-24 04:14:25 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-24 04:14:25 [INF] Hosting environment: Development
+2026-12-24 04:14:25 [INF] Content root path: C:\Users\Dell\Desktop\full-stack\asp14\KASHOP\KASHOP.PL
+2026-12-24 04:15:49 [WRN] No store type was specified for the decimal property 'Discount' on entity type 'Product'. This will cause values to be silently truncated if they do not fit in the default precision and scale. Explicitly specify the SQL server column type that can accommodate all the values in 'OnModelCreating' using 'HasColumnType', specify precision and scale using 'HasPrecision', or configure a value converter using 'HasConversion'.
+2026-12-24 04:15:50 [INF] Now listening on: https://localhost:7139
+2026-12-24 04:15:50 [INF] Now listening on: http://localhost:5186
+2026-12-24 04:15:50 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-24 04:15:50 [INF] Hosting environment: Development
+2026-12-24 04:15:50 [INF] Content root path: C:\Users\Dell\Desktop\full-stack\asp14\KASHOP\KASHOP.PL

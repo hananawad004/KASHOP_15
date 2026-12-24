@@ -41,7 +41,7 @@ namespace KASHOP.PL.Utils
             if(!RoleResult.Succeeded)
             {
                 throw new InvalidOperationException($"Failed to assign role {Role} to user {Email}: {GetErrors(RoleResult)}");
-            })
+            }
         }
 
         private static string GetErrors(IdentityResult createResult)

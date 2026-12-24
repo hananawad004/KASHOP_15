@@ -10,5 +10,7 @@ namespace KASHOP.DAL.Models
         public string FullName { get; set; } = null!;
         public string City { get; set; } = null!;
         public string Street { get; set; } = null!;
+        public DateTimeOffset? BlockedUntil { get; set; }
+        public string? BlockReason { get; set; }
     }
 }
