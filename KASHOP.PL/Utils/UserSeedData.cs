@@ -15,12 +15,12 @@ namespace KASHOP.PL.Utils
             this._userManager = userManager;
             this._configuration = configuration;
         }
-        public Task SeedData()
+        public async Task SeedData()
         {
-           CreateUserAsync("superadmin@kashop.com", "Super Admin", "superadmin", _configuration["SeedUsers:SuperAdminPassword"], AppRoles.SuperAdmin);
-           CreateUserAsync("admin@kashop.com", "Admin", "admin", _configuration["SeedUsers:AdminPassword"], AppRoles.Admin);
-           CreateUserAsync("user@kashop.com", "User", "user", _configuration["SeedUsers:UserPassword"], AppRoles.User);
-            return Task.CompletedTask;
+           await CreateUserAsync("superadmin@kashop.com", "Super Admin", "superadmin", _configuration["SeedUsers:SuperAdminPassword"], AppRoles.SuperAdmin);
+           await CreateUserAsync("admin@kashop.com", "Admin", "admin", _configuration["SeedUsers:AdminPassword"], AppRoles.Admin);
+           await CreateUserAsync("user@kashop.com", "User", "user", _configuration["SeedUsers:UserPassword"], AppRoles.User);
+           
         }
         private async Task CreateUserAsync(string Email,String FullName,string UserName,string Password,string Role)
         {
@@ -32,8 +32,21 @@ namespace KASHOP.PL.Utils
                 UserName = UserName,
                 EmailConfirmed = true,
             };
-            await _userManager.CreateAsync(user, Password);
-            await _userManager.AddToRoleAsync(user, Role);
+          var createResult= await _userManager.CreateAsync(user, Password);
+            if(!createResult.Succeeded)
+            {
+                throw new InvalidOperationException($"Failed to create user.{Email} : {GetErrors(createResult)}");
+            }
+           var RoleResult= await _userManager.AddToRoleAsync(user, Role);
+            if(!RoleResult.Succeeded)
+            {
+                throw new InvalidOperationException($"Failed to assign role {Role} to user {Email}: {GetErrors(RoleResult)}");
+            })
+        }
+
+        private static string GetErrors(IdentityResult createResult)
+        {
+            return string.Join(", ", createResult.Errors.Select(e => e.Description));
         }
     }
 }
